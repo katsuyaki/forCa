@@ -2,19 +2,23 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
+#include <time.h>
 
+void inicio(char palavra[]);
+void palavra_aleatoria(char substituto[]);
 int censura(char palavra[], char escondido[], int tamanho);
 bool imprimir_erros(int quantidade_erro, char letras_erradas[]);
 int checagem_erros(char palavra[], char escondido[], char letras_erradas[], char letra, int *faltantes, int *quantidade_erro);
+void imprimir_desenho(int quantidade_erro);
 
 int main()
 {
+    srand(time(NULL));
+
     char palavra[100], escondido[100];
     int tamanho = 0;
-    
-    printf("Insira uma palavra:\n");
-    fgets(palavra, 100, stdin);
 
+    inicio(palavra);
     tamanho = censura(palavra, escondido, tamanho);
 
     system("reset");
@@ -29,11 +33,15 @@ int main()
     {   
         printf("\n Insira uma letra: ");
         scanf(" %c", &letra);
+        
+        system("reset");
 
         faltantes = tamanho;
 
         derrota = imprimir_erros(checagem_erros(palavra, escondido, letras_erradas, letra, &faltantes, &quantidade_erro), letras_erradas);
 
+        imprimir_desenho(quantidade_erro);
+        
         if(derrota == true)
             break;
 
@@ -47,9 +55,109 @@ int main()
     else
         printf("\n\nNao foi dessa vez :(\n");
     
+    printf(" A palavra era %s\n", palavra);
     printf("\n Erros registrados = %d.\n Porcentagem faltante = %.2f%%\n", quantidade_erro, (faltantes * 100.0)/tamanho);
 
     return 0;
+}
+
+void inicio(char palavra[])
+{
+    int escolha = 1, c;
+    char substituto[100];
+
+    printf("(1) Jogar com amigos\n(2) Jogar com palavras ja definidas\n(3) Sair do jogo\n");
+    scanf("%d", &escolha);
+
+    while(escolha > 3 || escolha < 1)
+    {
+        printf("\nInsira resposta valida\n");
+        scanf("%d", &escolha);
+    }
+
+    while((c = getchar()) != '\n' && c != EOF);
+    //limpando buffer por causa do scanf
+
+    switch(escolha)
+    {
+        case 1:
+            printf("Insira uma palavra: ");
+            fgets(substituto, 100, stdin);
+            strcpy(palavra, substituto);
+            break;
+
+        case 2:
+            palavra_aleatoria(substituto);
+            strcpy(palavra, substituto);
+            break;
+
+        case 3:
+            exit(0);
+    }
+}
+
+void palavra_aleatoria(char substituto[])
+{
+    FILE *fponteiro;
+
+    char tudo[10000], substituto2[100];
+    
+    fponteiro = fopen("forca.txt", "r");
+
+    fprintf(fponteiro, "\nf\n");
+
+    //ainda e preciso resolver em caso de NULL
+
+    fgets(tudo, 10000, fponteiro);
+
+    int i = 0;
+    char *ponteiro, *fim;
+    long numero;
+    bool encontrado = false;
+
+    ponteiro = tudo;
+
+    int aleatorio = rand() % 11;
+
+    while(*ponteiro != '.' && encontrado == false)
+    {
+        i = 0;
+
+        while(1)
+        {
+            if(isdigit(*ponteiro))
+            {
+                numero = strtol(ponteiro, &fim, 10);
+                ponteiro = fim;
+
+                printf("str n: %ld\n", numero);
+
+                break;
+            }
+            
+            else if(numero == aleatorio)
+            {
+                if(encontrado == false)
+                    ponteiro++; //retira o ' ' uma unica vez
+                
+                substituto2[i] = *ponteiro;
+                encontrado = true;
+
+                if(*ponteiro == ';' || *ponteiro == '.')
+                {
+                    substituto2[i] = '\0'; //final
+                    break;
+                }
+            }
+
+            ponteiro++;
+            i++;
+        }
+    }
+
+    strcpy(substituto, substituto2);
+
+    fclose(fponteiro);
 }
 
 int censura(char palavra[], char escondido[], int tamanho)
@@ -65,12 +173,7 @@ int censura(char palavra[], char escondido[], int tamanho)
         i++;
     }//string para minuscula
 
-    printf("p: %s\n", palavra);
-
-    //strncpy(escondido, palavra, i+1);
     strcpy(escondido, palavra);
-
-    printf("e: %s\n", escondido);
 
     while(palavra[tamanho] != '\0')
     {
@@ -142,4 +245,81 @@ int checagem_erros(char palavra[], char escondido[], char letras_erradas[], char
     }
 
     return *quantidade_erro;
+}
+
+void imprimir_desenho(int quantidade_erro)
+{
+    printf("\n ▄▄▄▄▄▄▄\n       █");
+    
+    switch(quantidade_erro)
+    {
+        case 1:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  ▒   ▒ █\n");
+            printf("   ▀▄      ▄▀\n\n\n\n\n\n\n");
+            break;
+        
+        case 2:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  ▒   ▒ █\n");
+            printf("   ▀▄      ▄▀\n");
+            printf("     ▀▀▀▀▀▀   \n");
+            printf("     ▄   ▄\n");
+            printf("     █   █\n");
+            printf("     █   █\n\n\n");
+            break;
+        
+        case 3:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  ▒   ▒ █\n");
+            printf("▀▄ ▀▄      ▄▀\n");
+            printf("  ▀▄ ▀▀▀▀▀▀\n");
+            printf("    ▀▄   ▄\n");
+            printf("     █   █\n");
+            printf("     █   █\n\n\n");
+            break;
+
+        case 4:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  ▒   ▒ █\n");
+            printf("▀▄ ▀▄      ▄▀▄▀\n");
+            printf("  ▀▄ ▀▀▀▀▀▀▄▀   \n");
+            printf("    ▀▄   ▄▀\n");
+            printf("     █   █\n");
+            printf("     █   █\n\n\n");
+            break;
+
+        case 5:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  ▒   ▒ █\n");
+            printf("▀▄ ▀▄      ▄▀▄▀\n");
+            printf("  ▀▄ ▀▀▀▀▀▀▄▀   \n");
+            printf("    ▀▄   ▄▀\n");
+            printf("     █   █\n");
+            printf("     █   █\n");
+            printf("   ▄▀ \n");
+            printf(" ▄▀ \n");
+            break;
+
+        case 6:
+            printf("\n     ▄▄▄▄▄▄\n");
+            printf("   ▄▀      ▀▄\n");
+            printf("   █  X   X █\n");
+            printf("▀▄ ▀▄      ▄▀▄▀\n");
+            printf("  ▀▄ ▀▀▀▀▀▀▄▀   \n");
+            printf("    ▀▄   ▄▀\n");
+            printf("     █   █\n");
+            printf("     █   █\n");
+            printf("   ▄▀     ▀▄\n");
+            printf(" ▄▀         ▀▄\n");
+            break;
+
+        default:
+            printf("\n\n\n\n\n\n\n\n\n\n");
+    }
 }
