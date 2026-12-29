@@ -4,8 +4,9 @@
 #include <string.h>
 #include <time.h>
 
-void inicio(char palavra[]);
-void palavra_aleatoria(char substituto[]);
+void inicio(char palavra[], int aleatorio);
+void palavra_aleatoria(char substituto[], int aleatorio);
+void imprimir_dicas(int valor_dica, int quantidade_erro);
 int censura(char palavra[], char escondido[], int tamanho);
 bool imprimir_erros(int quantidade_erro, char letras_erradas[]);
 int checagem_erros(char palavra[], char escondido[], char letras_erradas[], char letra, int *faltantes, int *quantidade_erro);
@@ -15,10 +16,12 @@ int main()
 {
     srand(time(NULL));
 
+    int aleatorio = rand() % 118;
+
     char palavra[100], escondido[100];
     int tamanho = 0;
 
-    inicio(palavra);
+    inicio(palavra, aleatorio);
     tamanho = censura(palavra, escondido, tamanho);
 
     system("reset");
@@ -26,7 +29,8 @@ int main()
     int quantidade_erro = 0, tentativa = 0, faltantes = 0;
     bool derrota = false;
     char letras_erradas[10] = {0}, letra;
-
+    
+    imprimir_desenho(quantidade_erro);
     printf("\n Bem vindo a forca~ %s - %d letras\n", escondido, tamanho);
 
     while((strcmp(palavra, escondido) != 0))
@@ -40,6 +44,7 @@ int main()
 
         derrota = imprimir_erros(checagem_erros(palavra, escondido, letras_erradas, letra, &faltantes, &quantidade_erro), letras_erradas);
 
+        imprimir_dicas(aleatorio, quantidade_erro);
         imprimir_desenho(quantidade_erro);
         
         if(derrota == true)
@@ -61,7 +66,7 @@ int main()
     return 0;
 }
 
-void inicio(char palavra[])
+void inicio(char palavra[], int aleatorio)
 {
     int escolha = 1, c;
     char substituto[100];
@@ -75,8 +80,7 @@ void inicio(char palavra[])
         scanf("%d", &escolha);
     }
 
-    while((c = getchar()) != '\n' && c != EOF);
-    //limpando buffer por causa do scanf
+    while((c = getchar()) != '\n' && c != EOF); //limpando buffer por causa do scanf
 
     switch(escolha)
     {
@@ -87,7 +91,7 @@ void inicio(char palavra[])
             break;
 
         case 2:
-            palavra_aleatoria(substituto);
+            palavra_aleatoria(substituto, aleatorio);
             strcpy(palavra, substituto);
             break;
 
@@ -96,11 +100,11 @@ void inicio(char palavra[])
     }
 }
 
-void palavra_aleatoria(char substituto[])
+void palavra_aleatoria(char substituto[], int aleatorio)
 {
     FILE *fponteiro;
 
-    char tudo[10000], substituto2[100];
+    char tudo[1000000], substituto2[100];
     
     fponteiro = fopen("forca.txt", "r");
 
@@ -108,7 +112,7 @@ void palavra_aleatoria(char substituto[])
 
     //ainda e preciso resolver em caso de NULL
 
-    fgets(tudo, 10000, fponteiro);
+    fgets(tudo, 1000000, fponteiro);
 
     int i = 0;
     char *ponteiro, *fim;
@@ -116,8 +120,6 @@ void palavra_aleatoria(char substituto[])
     bool encontrado = false;
 
     ponteiro = tudo;
-
-    int aleatorio = rand() % 11;
 
     while(*ponteiro != '.' && encontrado == false)
     {
@@ -129,8 +131,6 @@ void palavra_aleatoria(char substituto[])
             {
                 numero = strtol(ponteiro, &fim, 10);
                 ponteiro = fim;
-
-                printf("str n: %ld\n", numero);
 
                 break;
             }
@@ -158,6 +158,31 @@ void palavra_aleatoria(char substituto[])
     strcpy(substituto, substituto2);
 
     fclose(fponteiro);
+}
+
+void imprimir_dicas(int valor_dica, int quantidade_erro)
+{
+    if(quantidade_erro >= 2)
+    {
+        printf("\nDica:");
+
+        if(valor_dica >= 0 && valor_dica < 24)
+        {
+            printf(" Comida");
+        }
+        else if(valor_dica < 44)
+        {
+            printf(" Animal:");
+        }
+        else if(valor_dica < 63)
+        {
+            printf(" Ocupacao");
+        }
+        else
+        {
+            printf(" Relacionado a estudos");
+        } 
+    }
 }
 
 int censura(char palavra[], char escondido[], int tamanho)
